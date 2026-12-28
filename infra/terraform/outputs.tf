@@ -33,15 +33,15 @@ output "database_secret_arn" {
 #   value       = one(aws_dms_replication_task.cdc[*].replication_task_arn)
 # }
 
-# output "dta_buckets" {
-#   description = "Buckets for the initial load, by purpose."
-#   value       = { for purpose, bucket in aws_s3_bucket.dta : purpose => bucket.bucket }
-# }
+output "dta_buckets" {
+  description = "Buckets for the initial load, by purpose."
+  value       = { for purpose, bucket in aws_s3_bucket.dta : purpose => bucket.bucket }
+}
 
-# output "dta_role_arn" {
-#   description = "Data access role for DTA jobs and FHIR imports."
-#   value       = aws_iam_role.dta.arn
-# }
+output "dta_role_arn" {
+  description = "Data access role for DTA jobs and FHIR imports."
+  value       = aws_iam_role.dta.arn
+}
 
 # output "fhir_endpoint" {
 #   description = "Base URL of the HealthLake FHIR API."
@@ -53,10 +53,10 @@ output "database_secret_arn" {
 #   value       = awscc_healthlake_fhir_datastore.main.datastore_id
 # }
 
-# output "healthlake_kms_key_arn" {
-#   description = "Key for the data store and DTA job output."
-#   value       = aws_kms_key.healthlake.arn
-# }
+output "healthlake_kms_key_arn" {
+  description = "Key for the data store and DTA job output."
+  value       = aws_kms_key.healthlake.arn
+}
 
 output "database_name" {
   description = "Name of the source database."

@@ -2,9 +2,9 @@
 
 Validates a streaming pipeline that replicates a relational healthcare database into an AWS HealthLake FHIR R4 data store, using synthetic data.
 
-**Status:** the source database and its synthetic data are in place. DMS, Kinesis and HealthLake are written in Terraform but commented out, and the Lambda function isn't built yet. Region: `us-east-1`. See [how to deploy and extend it](docs/infrastructure.md).
+**Status:** the source database, its synthetic data and a DTA profile for four of the six tables are in place. DMS, Kinesis and the HealthLake data store are written in Terraform but commented out, and the Lambda function isn't built yet. Region: `us-east-1`. See [how to deploy and extend it](docs/infrastructure.md).
 
-**Data:** six prior authorization tables generated with Synthea. See [synthetic data](docs/synthetic_data.md).
+**Data:** six prior authorization tables generated with Synthea. See [synthetic data](docs/synthetic_data.md) and [how the tables map to FHIR](docs/dta_profile.md).
 
 ## Architecture
 
@@ -42,7 +42,7 @@ Lambda reads Kinesis directly instead of going through Firehose and S3. In AWS's
 
 ## Open decisions
 
-- Where Lambda gets related rows: the source database, or a copy such as DynamoDB
+- Where Lambda gets related rows: the source database, or a copy such as DynamoDB. ExplanationOfBenefit and CoverageEligibilityResponse need them joined before DTA
 - How to export the initial load as one CSV per table, named after the table
 - How to avoid missing changes between the initial load and streaming
 - Target lag and peak change rate

@@ -77,6 +77,10 @@ scripts/with_rds.sh scripts/load_postgres.sh    # tunnel to RDS, then load
 - `sql/01_schema.sql` is the source of truth for columns. Every table needs `member_id`, the Kinesis partition key. Keep `cdc_tables` in `infra/terraform/variables.tf` in step with the tables.
 - Generated files stay in `data/`, which is gitignored.
 
+### DTA profile
+
+Full guide: `docs/dta_profile.md`. Keep `dta/profile/` identical to the profile's draft, and preview every change before publishing.
+
 ### Terraform
 
 Full guide: `docs/infrastructure.md`. Update it when the Terraform workflow, files or conventions change.
