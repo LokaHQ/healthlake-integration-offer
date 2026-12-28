@@ -1,0 +1,90 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "decision",
+  "type": "object",
+  "properties": {
+    "decision_id": {
+      "type": "string"
+    },
+    "authorization_id": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "determination": {
+      "type": "string"
+    },
+    "x12_action_code": {
+      "type": "string"
+    },
+    "approved_units": {
+      "type": "integer",
+      "maximum": 2147483647
+    },
+    "approved_from_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "approved_to_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "denial_reason_code": {
+      "type": "string"
+    },
+    "denial_reason_desc": {
+      "type": "string"
+    },
+    "reviewer_role": {
+      "type": "string"
+    },
+    "reviewer_name": {
+      "type": "string"
+    },
+    "peer_to_peer": {
+      "type": "boolean"
+    },
+    "decision_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "tracer_id": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "created_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cdc_operation": {
+      "type": "string"
+    },
+    "cdc_commit_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cdc_stream_position": {
+      "type": "string"
+    },
+    "cdc_transaction_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "decision_id",
+    "member_id",
+    "cdc_operation",
+    "cdc_commit_ts",
+    "cdc_stream_position"
+  ]
+}

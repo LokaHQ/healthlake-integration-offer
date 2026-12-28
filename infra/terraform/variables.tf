@@ -91,23 +91,28 @@ variable "db_username" {
 #   }
 # }
 
+variable "dta_profile_id" {
+  description = "DTA profile that converts streamed changes. TransformData uses its draft, so keep the draft identical to dta/profile. Set it in terraform.tfvars."
+  type        = string
+}
+
 variable "environment" {
   description = "Environment name, used in resource names and tags."
   type        = string
   default     = "dev"
 }
 
-# variable "kinesis_retention_hours" {
-#   description = "How long the stream keeps records, in hours. This is the replay window."
-#   type        = number
-#   default     = 24
-# }
+variable "kinesis_retention_hours" {
+  description = "How long the stream keeps records, in hours. This is the replay window."
+  type        = number
+  default     = 24
+}
 
-# variable "kinesis_shard_count" {
-#   description = "Number of shards. Each one adds a concurrent TransformData caller, and the default quota is 1 call per second."
-#   type        = number
-#   default     = 1
-# }
+variable "kinesis_shard_count" {
+  description = "Number of shards. Each one adds a concurrent TransformData caller, and the default quota is 1 call per second."
+  type        = number
+  default     = 1
+}
 
 variable "project_name" {
   description = "Project name, used in resource names and tags."
@@ -119,6 +124,19 @@ variable "region" {
   description = "AWS Region. It must offer HealthLake and the Data Transformation Agent."
   type        = string
   default     = "us-east-1"
+}
+
+variable "streaming_tables" {
+  description = "Source tables that get a streaming table. Each one adds an on-demand stream, billed by the hour. Use [] for none."
+  type        = set(string)
+  default = [
+    "coverage",
+    "decision",
+    "eligibility_request",
+    "eligibility_response",
+    "member",
+    "prior_authorization",
+  ]
 }
 
 variable "vpc_cidr" {

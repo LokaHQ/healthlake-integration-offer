@@ -89,3 +89,19 @@ scripts/with_rds.sh psql -v ON_ERROR_STOP=1 -f sql/03_sample_changes.sql
 ```
 
 To watch each change arrive, run the steps one at a time. After step 4 the tables are back where they started, so you can run the file again.
+
+### CDC test
+
+[sql/04_cdc_test.sql](../sql/04_cdc_test.sql) changes only the tables that [DTA converts today](dta_profile.md), so every step has a result to check in HealthLake. The file says what to expect after each one.
+
+| Step | What happens | Changes |
+| --- | --- | --- |
+| 1 | A member moves | 1 update |
+| 2 | The member gets a second plan | 1 insert |
+| 3 | That plan ends | 1 update |
+| 4 | An eligibility check is opened, then cancelled | 2 inserts, 1 update |
+| 5 | The new rows are removed | 3 deletes |
+| 6 | The member changes five times in a row | 5 updates |
+| 7 | The member's original row is restored | 1 update |
+
+Load the baseline into HealthLake before step 1. If you stop halfway, run steps 5 and 7 before starting again.
