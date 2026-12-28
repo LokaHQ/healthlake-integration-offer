@@ -2,7 +2,7 @@
 
 How to deploy the pipeline's AWS resources with Terraform, add new ones, and remove them. The code is in [infra/terraform](../infra/terraform).
 
-**Active now:** the network, the PostgreSQL database, its secret, and a bastion to reach it. DMS, Kinesis and HealthLake are written but commented out until we need them.
+**Active now:** the network, the PostgreSQL database, its secret, a bastion to reach it, and the buckets, key and role for DTA. DMS, Kinesis and HealthLake are written but commented out until we need them.
 
 > **Cost:** the active resources cost roughly $0.09 an hour (about $2 a day), even when idle. With DMS, Kinesis and HealthLake on, it is about $0.44 an hour. [Destroy the stack](#destroy) when you don't need it.
 
@@ -86,7 +86,6 @@ These are commented out. Every line of a commented block starts with `# `, so se
 
 - **DMS and Kinesis:** `dms.tf`, `streaming.tf`, and the commented parts of `network.tf`, `variables.tf` and `outputs.tf`.
 - **HealthLake:** `healthlake.tf`, the `awscc` provider in `terraform.tf` and `providers.tf`, and its outputs.
-- **Either one:** the account ID lines in `locals.tf`.
 
 Then run `terraform init`, and plan and apply as above.
 
@@ -105,7 +104,8 @@ The DMS task covers the six tables in [synthetic_data.md](synthetic_data.md) and
    | `database.tf` | PostgreSQL database and its secret |
    | `dms.tf` | DMS roles, instance, endpoints and task (commented out) |
    | `streaming.tf` | Kinesis stream and dead-letter queue (commented out) |
-   | `healthlake.tf` | Data store, KMS key, DTA buckets and role (commented out) |
+   | `dta.tf` | KMS key, buckets and role for DTA jobs |
+   | `healthlake.tf` | FHIR data store (commented out) |
    | `variables.tf`, `outputs.tf` | Inputs and outputs, in alphabetical order |
    | `locals.tf`, `providers.tf`, `terraform.tf` | Shared values, provider settings, versions |
 
@@ -153,7 +153,7 @@ The DMS task covers the six tables in [synthetic_data.md](synthetic_data.md) and
 
 ## Destroy
 
-This permanently deletes the database, and the FHIR data store and buckets if you turned them on:
+This permanently deletes the database, the DTA buckets with everything in them, and the FHIR data store if you turned it on:
 
 ```bash
 terraform plan -destroy -out=destroy.tfplan
@@ -166,7 +166,7 @@ Then check that nothing is left:
 terraform state list
 ```
 
-An empty result means every resource is gone. If HealthLake was on, AWS deletes its KMS key after a 7-day waiting period.
+An empty result means every resource is gone. AWS deletes the KMS key after a 7-day waiting period.
 
 If DMS was on: `dms-vpc-role` and `dms-cloudwatch-logs-role` are shared by all DMS use in the account. If another project has started using DMS there, don't destroy them with this stack.
 

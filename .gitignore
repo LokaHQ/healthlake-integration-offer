@@ -1,6 +1,9 @@
 # Personal Claude Code settings
 .claude/settings.local.json
 
+# Claude Code skills: kept local, not published
+.claude/skills/
+
 # Terraform
 .terraform/
 *.tfstate
@@ -17,6 +20,10 @@ override.tf.json
 # Converted output (treat as PHI)
 out/
 dta-jobs/
+
+# Profile id of one account, written by dta.py
+.dta-profile.json
+.dta-state.json
 
 # Generated data: Synthea jar and output, mock tables (see docs/synthetic_data.md)
 /data/

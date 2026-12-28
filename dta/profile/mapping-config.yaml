@@ -1,0 +1,728 @@
+sourceSystemId: prior-auth
+tables:
+- tableName: member
+  primaryKeyColumn: member_id
+  resourceMappings:
+  - targetResourceType: Patient
+    fieldMappings:
+    - fhirPath: id
+      sourceColumn: member_id
+      transform:
+        type: direct
+    - fhirPath: meta.profile[0]
+      sourceColumn: member_id
+      transform:
+        type: expression
+        expression: http://hl7.org/fhir/us/core/StructureDefinition/us-core-patient
+    - fhirPath: meta.tag[0].system
+      sourceColumn: tenant_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/tenant-id
+    - fhirPath: meta.tag[0].code
+      sourceColumn: tenant_id
+      transform:
+        type: direct
+    - fhirPath: meta.tag[1].system
+      sourceColumn: tracer_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/tracer-id
+    - fhirPath: meta.tag[1].code
+      sourceColumn: tracer_id
+      transform:
+        type: direct
+    - fhirPath: identifier[0].type.coding[0].system
+      sourceColumn: member_number
+      transform:
+        type: expression
+        expression: http://terminology.hl7.org/CodeSystem/v2-0203
+    - fhirPath: identifier[0].type.coding[0].code
+      sourceColumn: member_number
+      transform:
+        type: expression
+        expression: MB
+    - fhirPath: identifier[0].system
+      sourceColumn: member_number
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/member-number
+    - fhirPath: identifier[0].value
+      sourceColumn: member_number
+      transform:
+        type: direct
+    - fhirPath: name[0].family
+      sourceColumn: last_name
+      transform:
+        type: direct
+    - fhirPath: name[0].given[0]
+      sourceColumn: first_name
+      transform:
+        type: direct
+    - fhirPath: name[0].given[1]
+      sourceColumn: middle_name
+      transform:
+        type: direct
+    - fhirPath: gender
+      sourceColumn: gender
+      transform:
+        type: valueMap
+        mappings:
+          M: male
+          F: female
+    - fhirPath: birthDate
+      sourceColumn: birth_date
+      transform:
+        type: direct
+    - fhirPath: deceasedDateTime
+      sourceColumn: death_date
+      transform:
+        type: direct
+    - fhirPath: address[0].line[0]
+      sourceColumn: address_line
+      transform:
+        type: direct
+    - fhirPath: address[0].city
+      sourceColumn: city
+      transform:
+        type: direct
+    - fhirPath: address[0].district
+      sourceColumn: county
+      transform:
+        type: direct
+    - fhirPath: address[0].state
+      sourceColumn: state
+      transform:
+        type: valueMap
+        mappings:
+          Alabama: AL
+          Alaska: AK
+          Arizona: AZ
+          Arkansas: AR
+          California: CA
+          Colorado: CO
+          Connecticut: CT
+          Delaware: DE
+          District of Columbia: DC
+          Florida: FL
+          Georgia: GA
+          Hawaii: HI
+          Idaho: ID
+          Illinois: IL
+          Indiana: IN
+          Iowa: IA
+          Kansas: KS
+          Kentucky: KY
+          Louisiana: LA
+          Maine: ME
+          Maryland: MD
+          Massachusetts: MA
+          Michigan: MI
+          Minnesota: MN
+          Mississippi: MS
+          Missouri: MO
+          Montana: MT
+          Nebraska: NE
+          Nevada: NV
+          New Hampshire: NH
+          New Jersey: NJ
+          New Mexico: NM
+          New York: NY
+          North Carolina: NC
+          North Dakota: ND
+          Ohio: OH
+          Oklahoma: OK
+          Oregon: OR
+          Pennsylvania: PA
+          Rhode Island: RI
+          South Carolina: SC
+          South Dakota: SD
+          Tennessee: TN
+          Texas: TX
+          Utah: UT
+          Vermont: VT
+          Virginia: VA
+          Washington: WA
+          West Virginia: WV
+          Wisconsin: WI
+          Wyoming: WY
+    - fhirPath: address[0].postalCode
+      sourceColumn: zip
+      transform:
+        type: regex
+        pattern: ^(?!0+$)(.+)$
+        group: 1
+    - fhirPath: address[0].country
+      sourceColumn: member_id
+      transform:
+        type: expression
+        expression: US
+    - fhirPath: communication[0].language.coding[0].system
+      sourceColumn: preferred_language
+      transform:
+        type: expression
+        expression: urn:ietf:bcp:47
+    - fhirPath: communication[0].language.coding[0].code
+      sourceColumn: preferred_language
+      transform:
+        type: direct
+    - fhirPath: extension[0].url
+      sourceColumn: race
+      transform:
+        type: valueMap
+        mappings:
+          white: http://hl7.org/fhir/us/core/StructureDefinition/us-core-race
+          black: http://hl7.org/fhir/us/core/StructureDefinition/us-core-race
+          asian: http://hl7.org/fhir/us/core/StructureDefinition/us-core-race
+          native: http://hl7.org/fhir/us/core/StructureDefinition/us-core-race
+          hawaiian: http://hl7.org/fhir/us/core/StructureDefinition/us-core-race
+          other: http://hl7.org/fhir/us/core/StructureDefinition/us-core-race
+    - fhirPath: extension[0].extension[0].url
+      sourceColumn: race
+      transform:
+        type: valueMap
+        mappings:
+          white: text
+          black: text
+          asian: text
+          native: text
+          hawaiian: text
+          other: text
+    - fhirPath: extension[0].extension[0].valueString
+      sourceColumn: race
+      transform:
+        type: valueMap
+        mappings:
+          white: White
+          black: Black or African American
+          asian: Asian
+          native: American Indian or Alaska Native
+          hawaiian: Native Hawaiian or Other Pacific Islander
+          other: Other Race
+    - fhirPath: extension[0].extension[1].url
+      sourceColumn: race
+      transform:
+        type: valueMap
+        mappings:
+          white: ombCategory
+          black: ombCategory
+          asian: ombCategory
+          native: ombCategory
+          hawaiian: ombCategory
+    - fhirPath: extension[0].extension[1].valueCoding.system
+      sourceColumn: race
+      transform:
+        type: valueMap
+        mappings:
+          white: urn:oid:2.16.840.1.113883.6.238
+          black: urn:oid:2.16.840.1.113883.6.238
+          asian: urn:oid:2.16.840.1.113883.6.238
+          native: urn:oid:2.16.840.1.113883.6.238
+          hawaiian: urn:oid:2.16.840.1.113883.6.238
+    - fhirPath: extension[0].extension[1].valueCoding.code
+      sourceColumn: race
+      transform:
+        type: valueMap
+        mappings:
+          white: 2106-3
+          black: 2054-5
+          asian: 2028-9
+          native: 1002-5
+          hawaiian: 2076-8
+    - fhirPath: extension[0].extension[1].valueCoding.display
+      sourceColumn: race
+      transform:
+        type: valueMap
+        mappings:
+          white: White
+          black: Black or African American
+          asian: Asian
+          native: American Indian or Alaska Native
+          hawaiian: Native Hawaiian or Other Pacific Islander
+    - fhirPath: extension[1].url
+      sourceColumn: ethnicity
+      transform:
+        type: valueMap
+        mappings:
+          hispanic: http://hl7.org/fhir/us/core/StructureDefinition/us-core-ethnicity
+          nonhispanic: http://hl7.org/fhir/us/core/StructureDefinition/us-core-ethnicity
+    - fhirPath: extension[1].extension[0].url
+      sourceColumn: ethnicity
+      transform:
+        type: valueMap
+        mappings:
+          hispanic: text
+          nonhispanic: text
+    - fhirPath: extension[1].extension[0].valueString
+      sourceColumn: ethnicity
+      transform:
+        type: valueMap
+        mappings:
+          hispanic: Hispanic or Latino
+          nonhispanic: Not Hispanic or Latino
+    - fhirPath: extension[1].extension[1].url
+      sourceColumn: ethnicity
+      transform:
+        type: valueMap
+        mappings:
+          hispanic: ombCategory
+          nonhispanic: ombCategory
+    - fhirPath: extension[1].extension[1].valueCoding.system
+      sourceColumn: ethnicity
+      transform:
+        type: valueMap
+        mappings:
+          hispanic: urn:oid:2.16.840.1.113883.6.238
+          nonhispanic: urn:oid:2.16.840.1.113883.6.238
+    - fhirPath: extension[1].extension[1].valueCoding.code
+      sourceColumn: ethnicity
+      transform:
+        type: valueMap
+        mappings:
+          hispanic: 2135-2
+          nonhispanic: 2186-5
+    - fhirPath: extension[1].extension[1].valueCoding.display
+      sourceColumn: ethnicity
+      transform:
+        type: valueMap
+        mappings:
+          hispanic: Hispanic or Latino
+          nonhispanic: Not Hispanic or Latino
+- tableName: coverage
+  primaryKeyColumn: coverage_id
+  foreignKeys:
+  - column: member_id
+    referencedTable: member
+    referencedColumn: member_id
+  resourceMappings:
+  - targetResourceType: Coverage
+    fieldMappings:
+    - fhirPath: id
+      sourceColumn: coverage_id
+      transform:
+        type: direct
+    - fhirPath: meta.profile[0]
+      sourceColumn: coverage_id
+      transform:
+        type: expression
+        expression: http://hl7.org/fhir/us/core/StructureDefinition/us-core-coverage
+    - fhirPath: meta.tag[0].system
+      sourceColumn: tenant_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/tenant-id
+    - fhirPath: meta.tag[0].code
+      sourceColumn: tenant_id
+      transform:
+        type: direct
+    - fhirPath: meta.tag[1].system
+      sourceColumn: tracer_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/tracer-id
+    - fhirPath: meta.tag[1].code
+      sourceColumn: tracer_id
+      transform:
+        type: direct
+    - fhirPath: status
+      sourceColumn: coverage_status
+      transform:
+        type: valueMap
+        mappings:
+          ACTIVE: active
+          TERMED: cancelled
+    - fhirPath: subscriberId
+      sourceColumn: subscriber_id
+      transform:
+        type: direct
+    - fhirPath: identifier[0].type.coding[0].system
+      sourceColumn: subscriber_id
+      transform:
+        type: expression
+        expression: http://terminology.hl7.org/CodeSystem/v2-0203
+    - fhirPath: identifier[0].type.coding[0].code
+      sourceColumn: subscriber_id
+      transform:
+        type: expression
+        expression: MB
+    - fhirPath: identifier[0].system
+      sourceColumn: subscriber_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/subscriber-id
+    - fhirPath: identifier[0].value
+      sourceColumn: subscriber_id
+      transform:
+        type: direct
+    - fhirPath: beneficiary.reference
+      sourceColumn: member_id
+      transform:
+        type: conditional
+        conditionColumn: member_id
+        innerTransform:
+          type: expression
+          expression: Patient/${member_id}
+    - fhirPath: payor[0].reference
+      sourceColumn: payer_id
+      transform:
+        type: conditional
+        conditionColumn: payer_id
+        innerTransform:
+          type: expression
+          expression: Organization/${payer_id}
+    - fhirPath: period.start
+      sourceColumn: coverage_start
+      transform:
+        type: direct
+    - fhirPath: period.end
+      sourceColumn: coverage_end
+      transform:
+        type: direct
+    - fhirPath: type.coding[0].system
+      sourceColumn: line_of_business
+      transform:
+        type: valueMap
+        mappings:
+          COMMERCIAL: urn:oid:2.16.840.1.113883.3.221.5
+          DUAL: urn:oid:2.16.840.1.113883.3.221.5
+          MEDICAID: urn:oid:2.16.840.1.113883.3.221.5
+          MEDICARE: urn:oid:2.16.840.1.113883.3.221.5
+    - fhirPath: type.coding[0].code
+      sourceColumn: line_of_business
+      transform:
+        type: valueMap
+        mappings:
+          COMMERCIAL: '5'
+          DUAL: '14'
+          MEDICAID: '2'
+          MEDICARE: '1'
+    - fhirPath: relationship.coding[0].system
+      sourceColumn: subscriber_relationship
+      transform:
+        type: valueMap
+        mappings:
+          CHILD: http://terminology.hl7.org/CodeSystem/subscriber-relationship
+          OTHER: http://terminology.hl7.org/CodeSystem/subscriber-relationship
+          SELF: http://terminology.hl7.org/CodeSystem/subscriber-relationship
+          SPOUSE: http://terminology.hl7.org/CodeSystem/subscriber-relationship
+    - fhirPath: relationship.coding[0].code
+      sourceColumn: subscriber_relationship
+      transform:
+        type: valueMap
+        mappings:
+          CHILD: child
+          OTHER: other
+          SELF: self
+          SPOUSE: spouse
+    - fhirPath: class[0].type.coding[0].system
+      sourceColumn: line_of_business
+      transform:
+        type: expression
+        expression: http://terminology.hl7.org/CodeSystem/coverage-class
+    - fhirPath: class[0].type.coding[0].code
+      sourceColumn: line_of_business
+      transform:
+        type: expression
+        expression: plan
+    - fhirPath: class[0].value
+      sourceColumn: line_of_business
+      transform:
+        type: direct
+    - fhirPath: class[0].name
+      sourceColumn: payer_name
+      transform:
+        type: direct
+  - targetResourceType: Organization
+    fieldMappings:
+    - fhirPath: id
+      sourceColumn: payer_id
+      transform:
+        type: direct
+    - fhirPath: meta.tag[0].system
+      sourceColumn: tenant_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/tenant-id
+    - fhirPath: meta.tag[0].code
+      sourceColumn: tenant_id
+      transform:
+        type: direct
+    - fhirPath: identifier[0].system
+      sourceColumn: payer_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/payer-id
+    - fhirPath: identifier[0].value
+      sourceColumn: payer_id
+      transform:
+        type: direct
+    - fhirPath: type[0].coding[0].system
+      sourceColumn: payer_id
+      transform:
+        type: expression
+        expression: http://terminology.hl7.org/CodeSystem/organization-type
+    - fhirPath: type[0].coding[0].code
+      sourceColumn: payer_id
+      transform:
+        type: expression
+        expression: pay
+    - fhirPath: name
+      sourceColumn: payer_name
+      transform:
+        type: direct
+    - fhirPath: active
+      sourceColumn: payer_id
+      transform:
+        type: expression
+        expression: 'true'
+      targetFhirType: boolean
+    - fhirPath: meta.profile[0]
+      sourceColumn: payer_id
+      transform:
+        type: expression
+        expression: http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization
+- tableName: prior_authorization
+  primaryKeyColumn: authorization_id
+  foreignKeys:
+  - column: member_id
+    referencedTable: member
+    referencedColumn: member_id
+  - column: coverage_id
+    referencedTable: coverage
+    referencedColumn: coverage_id
+  resourceMappings:
+  - targetResourceType: Practitioner
+    fieldMappings:
+    - fhirPath: id
+      sourceColumn: requesting_provider_id
+      transform:
+        type: direct
+    - fhirPath: meta.tag[0].system
+      sourceColumn: tenant_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/tenant-id
+    - fhirPath: meta.tag[0].code
+      sourceColumn: tenant_id
+      transform:
+        type: direct
+    - fhirPath: identifier[0].system
+      sourceColumn: requesting_provider_npi
+      transform:
+        type: expression
+        expression: http://hl7.org/fhir/sid/us-npi
+    - fhirPath: identifier[0].value
+      sourceColumn: requesting_provider_npi
+      transform:
+        type: direct
+    - fhirPath: name[0].given[0]
+      sourceColumn: requesting_provider_name
+      transform:
+        type: regex
+        pattern: ^(\S+)
+        group: 1
+    - fhirPath: name[0].family
+      sourceColumn: requesting_provider_name
+      transform:
+        type: regex
+        pattern: ^\S+\s+(.+)$
+        group: 1
+    - fhirPath: active
+      sourceColumn: requesting_provider_id
+      transform:
+        type: expression
+        expression: 'true'
+      targetFhirType: boolean
+    - fhirPath: meta.profile[0]
+      sourceColumn: requesting_provider_id
+      transform:
+        type: expression
+        expression: http://hl7.org/fhir/us/core/StructureDefinition/us-core-practitioner
+  - targetResourceType: Organization
+    fieldMappings:
+    - fhirPath: id
+      sourceColumn: servicing_facility_id
+      transform:
+        type: direct
+    - fhirPath: meta.tag[0].system
+      sourceColumn: tenant_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/tenant-id
+    - fhirPath: meta.tag[0].code
+      sourceColumn: tenant_id
+      transform:
+        type: direct
+    - fhirPath: identifier[0].system
+      sourceColumn: servicing_facility_npi
+      transform:
+        type: expression
+        expression: http://hl7.org/fhir/sid/us-npi
+    - fhirPath: identifier[0].value
+      sourceColumn: servicing_facility_npi
+      transform:
+        type: direct
+    - fhirPath: type[0].coding[0].system
+      sourceColumn: servicing_facility_id
+      transform:
+        type: expression
+        expression: http://terminology.hl7.org/CodeSystem/organization-type
+    - fhirPath: type[0].coding[0].code
+      sourceColumn: servicing_facility_id
+      transform:
+        type: expression
+        expression: prov
+    - fhirPath: name
+      sourceColumn: servicing_facility_name
+      transform:
+        type: direct
+    - fhirPath: active
+      sourceColumn: servicing_facility_id
+      transform:
+        type: expression
+        expression: 'true'
+      targetFhirType: boolean
+    - fhirPath: meta.profile[0]
+      sourceColumn: servicing_facility_id
+      transform:
+        type: expression
+        expression: http://hl7.org/fhir/us/core/StructureDefinition/us-core-organization
+- tableName: eligibility_request
+  primaryKeyColumn: eligibility_request_id
+  foreignKeys:
+  - column: authorization_id
+    referencedTable: prior_authorization
+    referencedColumn: authorization_id
+  - column: member_id
+    referencedTable: member
+    referencedColumn: member_id
+  - column: coverage_id
+    referencedTable: coverage
+    referencedColumn: coverage_id
+  resourceMappings:
+  - targetResourceType: CoverageEligibilityRequest
+    fieldMappings:
+    - fhirPath: id
+      sourceColumn: eligibility_request_id
+      transform:
+        type: direct
+    - fhirPath: meta.tag[0].system
+      sourceColumn: tenant_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/tenant-id
+    - fhirPath: meta.tag[0].code
+      sourceColumn: tenant_id
+      transform:
+        type: direct
+    - fhirPath: meta.tag[1].system
+      sourceColumn: tracer_id
+      transform:
+        type: expression
+        expression: https://fhir.loka.com/healthlake-cdc/tracer-id
+    - fhirPath: meta.tag[1].code
+      sourceColumn: tracer_id
+      transform:
+        type: direct
+    - fhirPath: status
+      sourceColumn: request_status
+      transform:
+        type: valueMap
+        mappings:
+          ACTIVE: active
+          CANCELLED: cancelled
+    - fhirPath: purpose[0]
+      sourceColumn: purpose
+      transform:
+        type: valueMap
+        mappings:
+          AUTH_REQUIREMENTS: auth-requirements
+          BENEFITS: benefits
+          DISCOVERY: discovery
+          VALIDATION: validation
+    - fhirPath: patient.reference
+      sourceColumn: member_id
+      transform:
+        type: conditional
+        conditionColumn: member_id
+        innerTransform:
+          type: expression
+          expression: Patient/${member_id}
+    - fhirPath: servicedDate
+      sourceColumn: serviced_date
+      transform:
+        type: direct
+    - fhirPath: created
+      sourceColumn: requested_ts
+      transform:
+        type: direct
+    - fhirPath: provider.reference
+      sourceColumn: requesting_provider_id
+      transform:
+        type: conditional
+        conditionColumn: requesting_provider_id
+        innerTransform:
+          type: expression
+          expression: Practitioner/${requesting_provider_id}
+    - fhirPath: insurer.reference
+      sourceColumn: payer_id
+      transform:
+        type: conditional
+        conditionColumn: payer_id
+        innerTransform:
+          type: expression
+          expression: Organization/${payer_id}
+    - fhirPath: insurance[0].focal
+      sourceColumn: coverage_id
+      transform:
+        type: expression
+        expression: 'true'
+      targetFhirType: boolean
+    - fhirPath: insurance[0].coverage.reference
+      sourceColumn: coverage_id
+      transform:
+        type: conditional
+        conditionColumn: coverage_id
+        innerTransform:
+          type: expression
+          expression: Coverage/${coverage_id}
+    - fhirPath: item[0].category.coding[0].system
+      sourceColumn: x12_service_type
+      transform:
+        type: expression
+        expression: https://x12.org/codes/service-type-codes
+    - fhirPath: item[0].category.coding[0].code
+      sourceColumn: x12_service_type
+      transform:
+        type: direct
+    - fhirPath: item[0].productOrService.coding[0].system
+      sourceColumn: service_code_system
+      transform:
+        type: valueMap
+        mappings:
+          CPT: http://www.ama-assn.org/go/cpt
+          HCPCS: https://www.cms.gov/Medicare/Coding/HCPCSReleaseCodeSets
+    - fhirPath: item[0].productOrService.coding[0].code
+      sourceColumn: service_code
+      transform:
+        type: direct
+    - fhirPath: item[0].diagnosis[0].diagnosisCodeableConcept.coding[0].system
+      sourceColumn: primary_dx_icd10
+      transform:
+        type: conditional
+        conditionColumn: primary_dx_icd10
+        innerTransform:
+          type: expression
+          expression: http://hl7.org/fhir/sid/icd-10-cm
+    - fhirPath: item[0].diagnosis[0].diagnosisCodeableConcept.coding[0].code
+      sourceColumn: primary_dx_icd10
+      transform:
+        type: direct
+    - fhirPath: item[0].provider.reference
+      sourceColumn: requesting_provider_id
+      transform:
+        type: conditional
+        conditionColumn: requesting_provider_id
+        innerTransform:
+          type: expression
+          expression: Practitioner/${requesting_provider_id}
