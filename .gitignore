@@ -1,0 +1,28 @@
+# Personal Claude Code settings
+.claude/settings.local.json
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan
+crash.log
+crash.*.log
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+
+# Converted output (treat as PHI)
+out/
+dta-jobs/
+
+# Generated data: Synthea jar and output, mock tables (see docs/synthetic_data.md)
+/data/
+
+# Python
+.venv/
+__pycache__/
+
+.DS_Store
