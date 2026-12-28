@@ -1,0 +1,8 @@
+[project]
+name = "healthlake-integration-offer"
+version = "0.1.0"
+description = "Synthetic prior authorization data for validating a CDC pipeline into AWS HealthLake"
+requires-python = ">=3.13"
+dependencies = [
+    "pandas>=2.2",
+]
