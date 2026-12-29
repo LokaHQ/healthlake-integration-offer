@@ -1,0 +1,91 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "eligibility_request",
+  "type": "object",
+  "properties": {
+    "eligibility_request_id": {
+      "type": "string"
+    },
+    "authorization_id": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "coverage_id": {
+      "type": "string"
+    },
+    "payer_id": {
+      "type": "string"
+    },
+    "purpose": {
+      "type": "string"
+    },
+    "request_status": {
+      "type": "string"
+    },
+    "requesting_provider_id": {
+      "type": "string"
+    },
+    "requesting_provider_npi": {
+      "type": "string"
+    },
+    "x12_service_type": {
+      "type": "string"
+    },
+    "service_code_system": {
+      "type": "string"
+    },
+    "service_code": {
+      "type": "string"
+    },
+    "primary_dx_icd10": {
+      "type": "string"
+    },
+    "serviced_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "requested_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "tracer_id": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "created_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cdc_operation": {
+      "type": "string"
+    },
+    "cdc_commit_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cdc_stream_position": {
+      "type": "string"
+    },
+    "cdc_transaction_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "eligibility_request_id",
+    "member_id",
+    "cdc_operation",
+    "cdc_commit_ts",
+    "cdc_stream_position"
+  ]
+}

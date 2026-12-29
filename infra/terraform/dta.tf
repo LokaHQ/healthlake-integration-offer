@@ -24,6 +24,24 @@ data "aws_iam_policy_document" "kms" {
       identifiers = ["healthlake.amazonaws.com"]
     }
   }
+
+  # S3 Tables needs this to create encrypted tables and compact them. See streaming_tables.tf.
+  statement {
+    sid       = "S3TablesMaintainsTheTables"
+    actions   = ["kms:Decrypt", "kms:GenerateDataKey"]
+    resources = ["*"]
+
+    principals {
+      type        = "Service"
+      identifiers = ["maintenance.s3tables.amazonaws.com"]
+    }
+
+    condition {
+      test     = "StringLike"
+      variable = "kms:EncryptionContext:aws:s3:arn"
+      values   = ["${local.table_bucket_arn}/*"]
+    }
+  }
 }
 
 resource "aws_kms_key" "healthlake" {

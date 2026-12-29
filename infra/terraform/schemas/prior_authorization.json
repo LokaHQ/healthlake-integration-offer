@@ -1,0 +1,142 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "prior_authorization",
+  "type": "object",
+  "properties": {
+    "authorization_id": {
+      "type": "string"
+    },
+    "auth_number": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "coverage_id": {
+      "type": "string"
+    },
+    "payer_id": {
+      "type": "string"
+    },
+    "request_type": {
+      "type": "string"
+    },
+    "review_type": {
+      "type": "string"
+    },
+    "priority": {
+      "type": "string"
+    },
+    "requesting_provider_id": {
+      "type": "string"
+    },
+    "requesting_provider_npi": {
+      "type": "string"
+    },
+    "requesting_provider_name": {
+      "type": "string"
+    },
+    "servicing_facility_id": {
+      "type": "string"
+    },
+    "servicing_facility_npi": {
+      "type": "string"
+    },
+    "servicing_facility_name": {
+      "type": "string"
+    },
+    "service_category": {
+      "type": "string"
+    },
+    "x12_service_type": {
+      "type": "string"
+    },
+    "service_code_system": {
+      "type": "string"
+    },
+    "service_code": {
+      "type": "string"
+    },
+    "service_display": {
+      "type": "string"
+    },
+    "service_description": {
+      "type": "string"
+    },
+    "unit_type": {
+      "type": "string"
+    },
+    "requested_units": {
+      "type": "integer",
+      "maximum": 2147483647
+    },
+    "submitted_amount": {
+      "type": "number"
+    },
+    "service_from_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "service_to_date": {
+      "type": "string",
+      "format": "date"
+    },
+    "primary_dx_code": {
+      "type": "string"
+    },
+    "primary_dx_desc": {
+      "type": "string"
+    },
+    "primary_dx_icd10": {
+      "type": "string"
+    },
+    "received_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "due_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "request_status": {
+      "type": "string"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "tracer_id": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "created_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cdc_operation": {
+      "type": "string"
+    },
+    "cdc_commit_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cdc_stream_position": {
+      "type": "string"
+    },
+    "cdc_transaction_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "authorization_id",
+    "member_id",
+    "cdc_operation",
+    "cdc_commit_ts",
+    "cdc_stream_position"
+  ]
+}

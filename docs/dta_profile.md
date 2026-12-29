@@ -55,7 +55,7 @@ You need `dta.py` from the HealthLake DTA skill, which isn't in this repository.
    aws healthlake publish-data-transformation-profile --profile-id <profile-id> --source-format CSV
    ```
 
-To create the profile in another account, use `dta.py create-from-dir --dir dta/profile --name <name> --format CSV`.
+To create the profile in another account, run `scripts/create_dta_profile.sh`. It needs only the AWS CLI, and it publishes the first version.
 
 [dta/agent_instructions.md](../dta/agent_instructions.md) is the brief that the DTA agent wrote the first draft from. The mapping was then corrected by hand, so edit the mapping rather than running the agent again.
 

@@ -1,0 +1,79 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "coverage",
+  "type": "object",
+  "properties": {
+    "coverage_id": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "payer_id": {
+      "type": "string"
+    },
+    "payer_name": {
+      "type": "string"
+    },
+    "line_of_business": {
+      "type": "string"
+    },
+    "subscriber_id": {
+      "type": "string"
+    },
+    "subscriber_relationship": {
+      "type": "string"
+    },
+    "policy_holder_name": {
+      "type": "string"
+    },
+    "coverage_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "coverage_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "coverage_status": {
+      "type": "string"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "tracer_id": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "created_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cdc_operation": {
+      "type": "string"
+    },
+    "cdc_commit_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cdc_stream_position": {
+      "type": "string"
+    },
+    "cdc_transaction_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "coverage_id",
+    "member_id",
+    "cdc_operation",
+    "cdc_commit_ts",
+    "cdc_stream_position"
+  ]
+}

@@ -10,7 +10,7 @@ provider "aws" {
   }
 }
 
-# provider "awscc" {
-#   region  = var.region
-#   profile = var.aws_profile
-# }
+provider "awscc" {
+  region  = var.region
+  profile = var.aws_profile
+}

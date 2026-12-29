@@ -1,3 +1,4 @@
 # Copy to terraform.tfvars, which is gitignored, and fill in.
 aws_account_id = "<12-digit-account-id>"
 aws_profile    = "<your-sso-profile>"
+dta_profile_id = "<profile-id>" # see docs/dta_profile.md

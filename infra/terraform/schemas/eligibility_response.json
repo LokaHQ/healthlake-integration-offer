@@ -1,0 +1,80 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "eligibility_response",
+  "type": "object",
+  "properties": {
+    "eligibility_response_id": {
+      "type": "string"
+    },
+    "eligibility_request_id": {
+      "type": "string"
+    },
+    "member_id": {
+      "type": "string"
+    },
+    "coverage_id": {
+      "type": "string"
+    },
+    "outcome": {
+      "type": "string"
+    },
+    "disposition": {
+      "type": "string"
+    },
+    "inforce": {
+      "type": "boolean"
+    },
+    "benefit_start": {
+      "type": "string",
+      "format": "date"
+    },
+    "benefit_end": {
+      "type": "string",
+      "format": "date"
+    },
+    "authorization_required": {
+      "type": "boolean"
+    },
+    "responded_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "tenant_id": {
+      "type": "string"
+    },
+    "tracer_id": {
+      "type": "string"
+    },
+    "source_system": {
+      "type": "string"
+    },
+    "created_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cdc_operation": {
+      "type": "string"
+    },
+    "cdc_commit_ts": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "cdc_stream_position": {
+      "type": "string"
+    },
+    "cdc_transaction_id": {
+      "type": "string"
+    }
+  },
+  "required": [
+    "eligibility_response_id",
+    "member_id",
+    "cdc_operation",
+    "cdc_commit_ts",
+    "cdc_stream_position"
+  ]
+}

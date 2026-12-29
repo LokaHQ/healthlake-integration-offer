@@ -1,7 +1,12 @@
-# output "cdc_stream_name" {
-#   description = "Kinesis stream that carries the database changes."
-#   value       = aws_kinesis_stream.cdc.name
-# }
+output "archive_bucket" {
+  description = "Bucket with the raw change history."
+  value       = aws_s3_bucket.archive.bucket
+}
+
+output "cdc_stream_name" {
+  description = "Kinesis stream that carries the database changes."
+  value       = aws_kinesis_stream.cdc.name
+}
 
 output "bastion_instance_id" {
   description = "Bastion used to reach the database. See scripts/with_rds.sh."
@@ -23,10 +28,10 @@ output "database_secret_arn" {
   value       = aws_secretsmanager_secret.database.arn
 }
 
-# output "dead_letter_queue_url" {
-#   description = "Queue for records that can't be converted or loaded."
-#   value       = aws_sqs_queue.dead_letter.url
-# }
+output "dead_letter_queue_url" {
+  description = "Queue for records that can't be converted or loaded."
+  value       = aws_sqs_queue.dead_letter.url
+}
 
 # output "dms_task_arn" {
 #   description = "DMS replication task, or null until cdc_tables is set."
@@ -43,15 +48,15 @@ output "dta_role_arn" {
   value       = aws_iam_role.dta.arn
 }
 
-# output "fhir_endpoint" {
-#   description = "Base URL of the HealthLake FHIR API."
-#   value       = awscc_healthlake_fhir_datastore.main.datastore_endpoint
-# }
+output "fhir_endpoint" {
+  description = "Base URL of the HealthLake FHIR API."
+  value       = awscc_healthlake_fhir_datastore.main.datastore_endpoint
+}
 
-# output "healthlake_datastore_id" {
-#   description = "HealthLake data store ID."
-#   value       = awscc_healthlake_fhir_datastore.main.datastore_id
-# }
+output "healthlake_datastore_id" {
+  description = "HealthLake data store ID."
+  value       = awscc_healthlake_fhir_datastore.main.datastore_id
+}
 
 output "healthlake_kms_key_arn" {
   description = "Key for the data store and DTA job output."
@@ -66,6 +71,11 @@ output "database_name" {
 output "private_subnet_ids" {
   description = "Private subnets, for resources such as a Lambda function."
   value       = [for subnet in aws_subnet.private : subnet.id]
+}
+
+output "table_bucket_arn" {
+  description = "S3 table bucket with the streaming tables."
+  value       = aws_s3tables_table_bucket.changes.arn
 }
 
 output "region" {
