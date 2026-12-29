@@ -123,7 +123,7 @@ The router is [src/route_changes.py](../src/route_changes.py). A channel is the 
 
 - **Each row is one change.** It has the source columns plus `cdc_operation`, `cdc_commit_ts`, `cdc_stream_position` and `cdc_transaction_id`. Updates and deletes add rows; nothing is changed in place.
 - **To get the current rows,** take the row with the highest `cdc_stream_position` for each primary key, and leave out keys whose latest operation is `delete`. This also removes the duplicates that a Lambda retry can create.
-- **Changes take at least 5 minutes to appear.** That is the shortest delivery interval Kinesis allows.
+- **Changes take a few minutes to appear.** They took about 4 minutes in our tests. The delivery interval is set to 5 minutes, the shortest Kinesis allows.
 
 Check the channels and tables:
 

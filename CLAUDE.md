@@ -18,7 +18,7 @@ Validates a CDC pipeline: RDS PostgreSQL → DMS → Kinesis Data Streams → La
 Settled; raise it with the user before departing from any of these.
 
 - Firehose is an archive-only second consumer. Never put it on the conversion path.
-- **Streaming tables are a side branch too**: append-only, and at least 5 minutes behind. Kinesis allows one streaming table per stream, on-demand streams only, so `src/route_changes.py` copies each change to its table's stream. Don't split the shared stream to avoid the router: it keeps a patient's changes in order across tables.
+- **Streaming tables are a side branch too**: append-only, and a few minutes behind. Kinesis allows one streaming table per stream, on-demand streams only, so `src/route_changes.py` copies each change to its table's stream. Don't split the shared stream to avoid the router: it keeps a patient's changes in order across tables.
 - **Partition key is the patient id**, so all of a patient's rows stay in order on one shard. DMS uses the primary key by default, so this needs an object-mapping rule.
 - **Set the FHIR `id` from the source key** and write references as literals (`Patient/<id>`). Generated ids differ between bulk jobs, sync calls and data stores, so streaming would duplicate the initial load.
 - **Every write replaces the whole resource.** Send complete current rows, including all child rows for aggregated resources.

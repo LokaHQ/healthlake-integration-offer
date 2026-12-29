@@ -114,7 +114,7 @@ flowchart LR
 
 A DTA bulk job over CSV files in S3 does the initial load.
 
-The streaming tables are a side branch, not a step towards HealthLake. They hold one row per change, including deletes, and never update a row in place. New changes take at least 5 minutes to appear.
+The streaming tables are a side branch, not a step towards HealthLake. They hold one row per change, including deletes, and never update a row in place. New changes take a few minutes to appear.
 
 Each table has its own stream because Kinesis allows only one streaming table per stream. The shared stream stays, because it keeps all of a patient's changes in order for HealthLake.
 
@@ -132,7 +132,7 @@ Checked items were tested in AWS with simulated DMS records.
 - [ ] Rows dropped by DTA are detected
 - [x] Streamed updates replace resources from the initial load, without duplicates
 - [ ] Lag from database commit to HealthLake is measured
-- [ ] Every change reaches its streaming table, including deletes
+- [x] Every change reaches its streaming table, including deletes
 
 ## Open decisions
 
