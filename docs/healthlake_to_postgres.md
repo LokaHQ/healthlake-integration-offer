@@ -117,7 +117,7 @@ Then stop `scripts/run_write_back.sh`, because both read the same queue.
    scripts/with_rds.sh psql -c "DELETE FROM prior_auth.prior_authorization WHERE source_system = 'HEALTHLAKE'"
    ```
 
-On 2026-12-29 the path from the event bus to PostgreSQL worked in AWS, with a notification that we put on the bus ourselves. The row appeared about 5 seconds after the Claim was written, a repeated notification changed nothing, a cancelled Claim closed the request, and the loader skipped both row changes. A notification from a real Subscription and the Lambda function are still to be tested.
+On 2026-12-29 this worked in AWS, with the write-back running locally. HealthLake's notification reached the queue 2.6 seconds after the Claim was written, and the row was updated within seconds. A repeated notification changed nothing, a cancelled Claim closed the request, and the loader skipped the row changes. The Lambda function is still to be tested.
 
 ## When something fails
 
@@ -130,6 +130,6 @@ On 2026-12-29 the path from the event bus to PostgreSQL worked in AWS, with a no
 
 After fixing the cause, use **Start DLQ redrive** in the SQS console to try the messages again.
 
-If no notifications arrive, run `scripts/claim_subscription.sh status`. If the Subscription's status is `error`, the output says why. Delete it, fix the cause, and create it again.
+If no notifications arrive, run `scripts/claim_subscription.sh status`. If it is `active`, check that the EventBridge rule doesn't filter on your account ID: HealthLake's notifications carry a different one. If the Subscription's status is `error`, the output says why. Delete it, fix the cause, and create it again.
 
 `The KMS key policy for your HealthLake datastore is invalid` means that HealthLake didn't find the key statement it expects. It refused one that limited EventBridge to this event bus. Keep the statement `HealthLakeAndEventBridgeUseTheKey` in [dta.tf](../infra/terraform/dta.tf) without conditions.

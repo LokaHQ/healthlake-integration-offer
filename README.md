@@ -2,7 +2,7 @@
 
 Validates a streaming pipeline that replicates a relational healthcare database into an AWS HealthLake FHIR R4 data store, using synthetic data.
 
-**Status:** the source database, its synthetic data, a DTA profile for four of the six tables and a HealthLake data store with the initial load are in place, with a Kinesis stream and its S3 archive. Simulated database changes reach [HealthLake](docs/cdc_to_healthlake.md), the S3 archive and the streaming tables, which can be [queried with Athena](docs/infrastructure.md#query-them-with-athena). DMS is written in Terraform but commented out; until it can be deployed, [a script stands in for it](docs/infrastructure.md#simulate-dms). The way back, from HealthLake to the database, [is built](docs/healthlake_to_postgres.md) but not yet tested end to end. Region: `us-east-1`. See [how to deploy and extend it](docs/infrastructure.md).
+**Status:** the source database, its synthetic data, a DTA profile for four of the six tables and a HealthLake data store with the initial load are in place, with a Kinesis stream and its S3 archive. Simulated database changes reach [HealthLake](docs/cdc_to_healthlake.md), the S3 archive and the streaming tables, which can be [queried with Athena](docs/infrastructure.md#query-them-with-athena). DMS is written in Terraform but commented out; until it can be deployed, [a script stands in for it](docs/infrastructure.md#simulate-dms). The way back, from HealthLake to the database, [works too](docs/healthlake_to_postgres.md), with the write-back running on your machine instead of in Lambda. Region: `us-east-1`. See [how to deploy and extend it](docs/infrastructure.md).
 
 **Data:** six prior authorization tables generated with Synthea. See [synthetic data](docs/synthetic_data.md) and [how the tables map to FHIR](docs/dta_profile.md).
 
@@ -139,7 +139,7 @@ Checked items were tested in AWS with simulated DMS records.
 - [x] Streamed updates replace resources from the initial load, without duplicates
 - [ ] Lag from database commit to HealthLake is measured
 - [x] Every change reaches its streaming table, including deletes
-- [ ] A Claim written to HealthLake reaches the source database once, and doesn't come back
+- [x] A Claim written to HealthLake reaches the source database once, and doesn't come back
 - [ ] The write-back runs as a Lambda function in the VPC
 
 ## Open decisions

@@ -37,10 +37,10 @@ resource "aws_cloudwatch_event_rule" "subscriptions" {
   event_bus_name = aws_cloudwatch_event_bus.subscriptions.name
 
   # The source is "healthlake" for Subscriptions. "aws.healthlake" is for service events.
+  # Don't filter on the account: HealthLake's notifications carry its own account ID, not ours.
   event_pattern = jsonencode({
     source      = ["healthlake"]
     detail-type = ["FHIR Subscription Notification"]
-    account     = [local.account_id]
   })
 }
 
