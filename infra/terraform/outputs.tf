@@ -3,6 +3,11 @@ output "archive_bucket" {
   value       = aws_s3_bucket.archive.bucket
 }
 
+output "athena_workgroup" {
+  description = "Athena workgroup for queries on the streaming tables."
+  value       = aws_athena_workgroup.changes.name
+}
+
 output "cdc_stream_name" {
   description = "Kinesis stream that carries the database changes."
   value       = aws_kinesis_stream.cdc.name

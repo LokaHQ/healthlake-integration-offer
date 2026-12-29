@@ -26,6 +26,12 @@ variable "aws_profile" {
 #   }
 # }
 
+variable "create_s3_tables_catalog" {
+  description = "Create the Glue catalog that Athena needs to see S3 table buckets. An account and Region can have only one, so set it to false if s3tablescatalog already exists."
+  type        = bool
+  default     = true
+}
+
 variable "db_allocated_storage" {
   description = "Source database storage in GiB."
   type        = number

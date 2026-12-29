@@ -133,7 +133,36 @@ aws kinesis list-channels
 aws s3tables list-tables --table-bucket-arn "$(terraform output -raw table_bucket_arn)"
 ```
 
-To query them with Athena, first turn on the integration with AWS analytics services for table buckets in the S3 console. It is a one-time setting for the account and Region.
+#### Query them with Athena
+
+1. Open the [Athena query editor](https://console.aws.amazon.com/athena/home?region=us-east-1#/query-editor) and choose the workgroup `<prefix>-changes`.
+2. Choose the catalog `s3tablescatalog/<prefix>-tables` and the database `prior_auth_changes`.
+3. Run a query. This one shows every change to members, oldest first:
+
+   ```sql
+   SELECT cdc_commit_ts, cdc_operation, member_id, address_line, city
+   FROM "s3tablescatalog/healthlake-cdc-dev-tables"."prior_auth_changes"."member"
+   ORDER BY cdc_stream_position;
+   ```
+
+   This one shows the latest state of each row, without deleted rows and duplicates:
+
+   ```sql
+   SELECT * FROM (
+     SELECT *, row_number() OVER (PARTITION BY member_id ORDER BY cdc_stream_position DESC) AS newest
+     FROM "s3tablescatalog/healthlake-cdc-dev-tables"."prior_auth_changes"."member"
+   )
+   WHERE newest = 1 AND cdc_operation <> 'delete';
+   ```
+
+   For another table, replace `member_id` with its primary key, such as `coverage_id`.
+
+- **The tables have no initial load.** They hold only the changes made while the stream was running, so the latest state covers only rows that changed.
+- **A table appears after its first change.** Until then, queries on it fail because it doesn't exist.
+- **Filter on `cdc_commit_ts` when you can.** The tables are partitioned by its hour, so Athena reads less data.
+- **Results** are kept by Athena for 24 hours. The workgroup stops any query that would scan more than 10 GB.
+
+Athena finds the tables through the Glue catalog `s3tablescatalog`, which shows every S3 table bucket in the account and Region. Only one can exist. If your account already has it, set `create_s3_tables_catalog = false` in `terraform.tfvars`. Otherwise this stack owns it, and destroying the stack removes Athena access to other table buckets too, but not their data.
 
 If changes are missing, look in this order:
 
@@ -177,6 +206,7 @@ The DMS task covers the six tables in [synthetic_data.md](synthetic_data.md) and
    | `loader.tf` | Lambda that writes changes to HealthLake, and its positions table |
    | `archive.tf` | Firehose and the bucket that keeps every change |
    | `streaming_tables.tf` | Table bucket, and the router, streams, schemas and channels that fill it |
+   | `athena.tf` | Glue catalog and workgroup to query the streaming tables with Athena |
    | `schemas/` | Column definitions of the streaming tables, generated from `sql/01_schema.sql` |
    | `dta.tf` | KMS key, buckets and role for DTA jobs |
    | `healthlake.tf` | FHIR data store |

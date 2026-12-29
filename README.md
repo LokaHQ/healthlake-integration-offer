@@ -2,7 +2,7 @@
 
 Validates a streaming pipeline that replicates a relational healthcare database into an AWS HealthLake FHIR R4 data store, using synthetic data.
 
-**Status:** the source database, its synthetic data, a DTA profile for four of the six tables and a HealthLake data store with the initial load are in place, with a Kinesis stream and its S3 archive. Simulated database changes reach [HealthLake](docs/cdc_to_healthlake.md), the S3 archive and the streaming tables. DMS is written in Terraform but commented out; until it can be deployed, [a script stands in for it](docs/infrastructure.md#simulate-dms). Region: `us-east-1`. See [how to deploy and extend it](docs/infrastructure.md).
+**Status:** the source database, its synthetic data, a DTA profile for four of the six tables and a HealthLake data store with the initial load are in place, with a Kinesis stream and its S3 archive. Simulated database changes reach [HealthLake](docs/cdc_to_healthlake.md), the S3 archive and the streaming tables, which can be [queried with Athena](docs/infrastructure.md#query-them-with-athena). DMS is written in Terraform but commented out; until it can be deployed, [a script stands in for it](docs/infrastructure.md#simulate-dms). Region: `us-east-1`. See [how to deploy and extend it](docs/infrastructure.md).
 
 **Data:** six prior authorization tables generated with Synthea. See [synthetic data](docs/synthetic_data.md) and [how the tables map to FHIR](docs/dta_profile.md).
 
@@ -103,13 +103,14 @@ flowchart LR
     KDS --> RT[Lambda<br/>router]
     RT --> TS[Kinesis<br/>one stream per table]
     TS --> ST[(Streaming tables<br/>Iceberg on S3 Tables)]
+    ST --> AT[Athena<br/>SQL queries]
 ```
 
 1. **Capture:** DMS reads row changes from the database and puts them on Kinesis.
 2. **Convert:** Lambda batches the changes, skips any that were already applied, and calls `TransformData`, the synchronous API of the HealthLake Data Transformation Agent (DTA).
 3. **Load:** Lambda checks that every row was converted, then writes to HealthLake. Source deletes become FHIR `DELETE` calls. See [how the loader works](docs/cdc_to_healthlake.md).
 4. **Archive:** Firehose copies the raw stream to S3 as a history of every change.
-5. **Query:** a router Lambda copies each change to a stream for its table, and Kinesis delivers each stream to its own [streaming table](https://aws.amazon.com/about-aws/whats-new/2026/08/kinesis/data-delivery-s3-tables/), an Apache Iceberg table that can be queried with SQL.
+5. **Query:** a router Lambda copies each change to a stream for its table, and Kinesis delivers each stream to its own [streaming table](https://aws.amazon.com/about-aws/whats-new/2026/08/kinesis/data-delivery-s3-tables/), an Apache Iceberg table that can be queried with SQL in Athena.
 
 A DTA bulk job over CSV files in S3 does the initial load.
 
