@@ -18,11 +18,12 @@ Validates a CDC pipeline: RDS PostgreSQL → DMS → Kinesis Data Streams → La
 Settled; raise it with the user before departing from any of these.
 
 - Firehose is an archive-only second consumer. Never put it on the conversion path.
-- **Streaming tables are a side branch too**: append-only, and at least 5 minutes behind. Kinesis allows one streaming table per stream, on-demand streams only, so `src/route_changes.py` copies each change to its table's stream. Don't split the shared stream to avoid the router: it keeps a patient's changes in order across tables.
+- **Streaming tables are a side branch too**: append-only, and a few minutes behind. Kinesis allows one streaming table per stream, on-demand streams only, so `src/route_changes.py` copies each change to its table's stream. Don't split the shared stream to avoid the router: it keeps a patient's changes in order across tables.
 - **Partition key is the patient id**, so all of a patient's rows stay in order on one shard. DMS uses the primary key by default, so this needs an object-mapping rule.
 - **Set the FHIR `id` from the source key** and write references as literals (`Patient/<id>`). Generated ids differ between bulk jobs, sync calls and data stores, so streaming would duplicate the initial load.
 - **Every write replaces the whole resource.** Send complete current rows, including all child rows for aggregated resources.
 - **DTA has no delete.** Turn CDC deletes into FHIR `DELETE` calls.
+- **Only Claims flow back** from HealthLake to the database, through a Subscription, EventBridge and SQS. The loader must never write a Claim, and it skips rows with `source_system = 'HEALTHLAKE'`; otherwise a request could loop.
 - **Replays need a version guard**, so an old change never overwrites a newer one. The loader keeps the last position written to each resource in DynamoDB.
 
 ## TransformData behaviour to code for
@@ -88,6 +89,10 @@ Full guide: `docs/dta_profile.md`. Keep `dta/profile/` identical to the profile'
 ### Loader (Kinesis to HealthLake)
 
 Full guide: `docs/cdc_to_healthlake.md`. Update it when `src/load_healthlake.py` or `infra/terraform/loader.tf` changes.
+
+### Write-back (HealthLake to PostgreSQL)
+
+Full guide: `docs/healthlake_to_postgres.md`. Update it when `src/write_back.py`, `src/claim_subscription.py` or `infra/terraform/write_back.tf` changes. Run `scripts/build_write_back.sh` after changing the code if the function is deployed.
 
 ### Terraform
 

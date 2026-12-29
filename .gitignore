@@ -34,3 +34,6 @@ dta-jobs/
 __pycache__/
 
 .DS_Store
+
+# Generated architecture diagrams: their footers show local paths
+/diagrams/

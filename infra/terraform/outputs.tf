@@ -3,6 +3,11 @@ output "archive_bucket" {
   value       = aws_s3_bucket.archive.bucket
 }
 
+output "athena_workgroup" {
+  description = "Athena workgroup for queries on the streaming tables."
+  value       = aws_athena_workgroup.changes.name
+}
+
 output "cdc_stream_name" {
   description = "Kinesis stream that carries the database changes."
   value       = aws_kinesis_stream.cdc.name
@@ -73,6 +78,11 @@ output "private_subnet_ids" {
   value       = [for subnet in aws_subnet.private : subnet.id]
 }
 
+output "subscription_event_bus_arn" {
+  description = "Event bus that gets the HealthLake Subscription notifications. See scripts/claim_subscription.sh."
+  value       = aws_cloudwatch_event_bus.subscriptions.arn
+}
+
 output "table_bucket_arn" {
   description = "S3 table bucket with the streaming tables."
   value       = aws_s3tables_table_bucket.changes.arn
@@ -86,4 +96,14 @@ output "region" {
 output "vpc_id" {
   description = "VPC that holds the database and DMS."
   value       = aws_vpc.main.id
+}
+
+output "write_back_dead_letter_queue_url" {
+  description = "Queue for notifications that could not be written back to the database."
+  value       = aws_sqs_queue.write_back_dead_letter.url
+}
+
+output "write_back_queue_url" {
+  description = "Queue of HealthLake notifications to write back to the database."
+  value       = aws_sqs_queue.write_back.url
 }

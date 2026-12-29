@@ -2,9 +2,9 @@
 
 How to deploy the pipeline's AWS resources with Terraform, add new ones, and remove them. The code is in [infra/terraform](../infra/terraform).
 
-**Active now:** the network, the PostgreSQL database, its secret, a bastion to reach it, the buckets, key and role for DTA, the HealthLake data store, the Kinesis stream with its S3 archive and dead-letter queue, the streaming tables with the Lambda that feeds them, and the [loader](cdc_to_healthlake.md) that writes changes to HealthLake. DMS is written but commented out until we need it.
+**Active now:** the network, the PostgreSQL database, its secret, a bastion to reach it, the buckets, key and role for DTA, the HealthLake data store, the Kinesis stream with its S3 archive and dead-letter queue, the streaming tables with the Lambda that feeds them, the [loader](cdc_to_healthlake.md) that writes changes to HealthLake, and the event bus and queues that [send new requests back to the database](healthlake_to_postgres.md). DMS is written but commented out until we need it.
 
-> **Cost:** the active resources cost roughly $0.62 an hour (about $15 a day), even when idle. The HealthLake data store is $0.27 of that, and the six streams for the streaming tables are $0.24. The loader adds almost nothing while idle. DMS adds about $0.06 an hour. [Destroy the stack](#destroy) when you don't need it.
+> **Cost:** the active resources cost roughly $0.62 an hour (about $15 a day), even when idle. The HealthLake data store is $0.27 of that, and the six streams for the streaming tables are $0.24. The loader and the write-back add almost nothing while idle. DMS adds about $0.06 an hour. [Destroy the stack](#destroy) when you don't need it.
 
 ## Set up
 
@@ -123,7 +123,7 @@ The router is [src/route_changes.py](../src/route_changes.py). A channel is the 
 
 - **Each row is one change.** It has the source columns plus `cdc_operation`, `cdc_commit_ts`, `cdc_stream_position` and `cdc_transaction_id`. Updates and deletes add rows; nothing is changed in place.
 - **To get the current rows,** take the row with the highest `cdc_stream_position` for each primary key, and leave out keys whose latest operation is `delete`. This also removes the duplicates that a Lambda retry can create.
-- **Changes take at least 5 minutes to appear.** That is the shortest delivery interval Kinesis allows.
+- **Changes take a few minutes to appear.** They took about 4 minutes in our tests. The delivery interval is set to 5 minutes, the shortest Kinesis allows.
 
 Check the channels and tables:
 
@@ -133,7 +133,36 @@ aws kinesis list-channels
 aws s3tables list-tables --table-bucket-arn "$(terraform output -raw table_bucket_arn)"
 ```
 
-To query them with Athena, first turn on the integration with AWS analytics services for table buckets in the S3 console. It is a one-time setting for the account and Region.
+#### Query them with Athena
+
+1. Open the [Athena query editor](https://console.aws.amazon.com/athena/home?region=us-east-1#/query-editor) and choose the workgroup `<prefix>-changes`.
+2. Choose the catalog `s3tablescatalog/<prefix>-tables` and the database `prior_auth_changes`.
+3. Run a query. This one shows every change to members, oldest first:
+
+   ```sql
+   SELECT cdc_commit_ts, cdc_operation, member_id, address_line, city
+   FROM "s3tablescatalog/healthlake-cdc-dev-tables"."prior_auth_changes"."member"
+   ORDER BY cdc_stream_position;
+   ```
+
+   This one shows the latest state of each row, without deleted rows and duplicates:
+
+   ```sql
+   SELECT * FROM (
+     SELECT *, row_number() OVER (PARTITION BY member_id ORDER BY cdc_stream_position DESC) AS newest
+     FROM "s3tablescatalog/healthlake-cdc-dev-tables"."prior_auth_changes"."member"
+   )
+   WHERE newest = 1 AND cdc_operation <> 'delete';
+   ```
+
+   For another table, replace `member_id` with its primary key, such as `coverage_id`.
+
+- **The tables have no initial load.** They hold only the changes made while the stream was running, so the latest state covers only rows that changed.
+- **A table appears after its first change.** Until then, queries on it fail because it doesn't exist.
+- **Filter on `cdc_commit_ts` when you can.** The tables are partitioned by its hour, so Athena reads less data.
+- **Results** are kept by Athena for 24 hours. The workgroup stops any query that would scan more than 10 GB.
+
+Athena finds the tables through the Glue catalog `s3tablescatalog`, which shows every S3 table bucket in the account and Region. Only one can exist. If your account already has it, set `create_s3_tables_catalog = false` in `terraform.tfvars`. Otherwise this stack owns it, and destroying the stack removes Athena access to other table buckets too, but not their data.
 
 If changes are missing, look in this order:
 
@@ -175,10 +204,12 @@ The DMS task covers the six tables in [synthetic_data.md](synthetic_data.md) and
    | `dms.tf` | DMS roles, instance, endpoints and task (commented out) |
    | `streaming.tf` | Kinesis stream and dead-letter queue |
    | `loader.tf` | Lambda that writes changes to HealthLake, and its positions table |
+   | `write_back.tf` | Event bus, queues and Lambda that write HealthLake Claims to the database (the function is off by default) |
    | `archive.tf` | Firehose and the bucket that keeps every change |
    | `streaming_tables.tf` | Table bucket, and the router, streams, schemas and channels that fill it |
+   | `athena.tf` | Glue catalog and workgroup to query the streaming tables with Athena |
    | `schemas/` | Column definitions of the streaming tables, generated from `sql/01_schema.sql` |
-   | `dta.tf` | KMS key, buckets and role for DTA jobs |
+   | `dta.tf` | KMS key and its policy, buckets and role for DTA jobs |
    | `healthlake.tf` | FHIR data store |
    | `variables.tf`, `outputs.tf` | Inputs and outputs, in alphabetical order |
    | `locals.tf`, `providers.tf`, `terraform.tf` | Shared values, provider settings, versions |

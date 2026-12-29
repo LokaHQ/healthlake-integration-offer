@@ -54,6 +54,10 @@ COLUMNS = {
     for table in TABLES
 }
 
+# Rows that src/write_back.py created from a Claim. Converting them would replace the provider and
+# facility resources the Claim refers to with the few fields the row has.
+WRITTEN_BACK = "HEALTHLAKE"
+
 MAX_CSV_BYTES = 400_000     # TransformData takes 500 KB per call
 MAX_BUNDLE_ENTRIES = 200    # HealthLake takes 500
 ATTEMPTS = 5
@@ -144,6 +148,9 @@ def latest_changes(records, counts):
             continue
         if change is None:
             counts["not_mapped"] += 1
+            continue
+        if change["row"].get("source_system") == WRITTEN_BACK:
+            counts["written_back"] += 1
             continue
         row = (change["table"], change["key"])
         if row not in latest or change["position"] > latest[row]["position"]:

@@ -26,6 +26,12 @@ variable "aws_profile" {
 #   }
 # }
 
+variable "create_s3_tables_catalog" {
+  description = "Create the Glue catalog that Athena needs to see S3 table buckets. An account and Region can have only one, so set it to false if s3tablescatalog already exists."
+  type        = bool
+  default     = true
+}
+
 variable "db_allocated_storage" {
   description = "Source database storage in GiB."
   type        = number
@@ -143,4 +149,10 @@ variable "vpc_cidr" {
   description = "CIDR block of the VPC."
   type        = string
   default     = "10.20.0.0/16"
+}
+
+variable "write_back_function" {
+  description = "Deploy the Lambda function that writes HealthLake Claims back to the database. It needs a network interface in the VPC, which an organization policy can block. Run scripts/build_write_back.sh first."
+  type        = bool
+  default     = false
 }

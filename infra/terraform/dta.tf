@@ -14,14 +14,17 @@ data "aws_iam_policy_document" "kms" {
     }
   }
 
+  # HealthLake also checks this policy before it activates a Subscription, whose event bus must use
+  # this key (see write_back.tf). It refused a version that limited EventBridge to that bus, so this
+  # is the statement from the HealthLake documentation.
   statement {
-    sid       = "HealthLakeUsesTheKey"
-    actions   = ["kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey"]
+    sid       = "HealthLakeAndEventBridgeUseTheKey"
+    actions   = ["kms:Decrypt", "kms:DescribeKey", "kms:GenerateDataKey*"]
     resources = ["*"]
 
     principals {
       type        = "Service"
-      identifiers = ["healthlake.amazonaws.com"]
+      identifiers = ["events.amazonaws.com", "healthlake.amazonaws.com"]
     }
   }
 

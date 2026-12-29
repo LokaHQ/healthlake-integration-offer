@@ -96,10 +96,11 @@ resource "aws_vpc_security_group_egress_rule" "all" {
 # --- VPC endpoints ---
 
 resource "aws_vpc_endpoint" "interface" {
-  for_each = toset([
-    "ssm", "ssmmessages", # bastion
-    # "kinesis-streams", "secretsmanager", # DMS
-  ])
+  for_each = toset(concat(
+    ["ssm", "ssmmessages"], # bastion
+    # ["kinesis-streams", "secretsmanager"], # DMS
+    var.write_back_function ? ["healthlake"] : [],
+  ))
 
   vpc_id              = aws_vpc.main.id
   service_name        = "com.amazonaws.${var.region}.${each.key}"
