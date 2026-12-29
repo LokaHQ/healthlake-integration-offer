@@ -8,11 +8,11 @@ How to deploy the pipeline's AWS resources with Terraform, add new ones, and rem
 
 ## Set up
 
-You need Terraform 1.11 or later, AWS CLI v2 with the [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html), and an AWS SSO profile for the sandbox account.
+Install the [requirements](../README.md#requirements) first. The README also has the [full sequence](../README.md#run-it-yourself), from generating the data to streaming changes.
 
 Run every command in this guide from `infra/terraform`.
 
-1. Create your variables file and fill in the account ID, the AWS profile and the ID of the [DTA profile](dta_profile.md):
+1. Create your variables file and fill in the account ID, the AWS profile and the ID of the [DTA profile](dta_profile.md). If the account has no profile yet, `scripts/create_dta_profile.sh` creates one and prints its ID:
 
    ```bash
    cp terraform.tfvars.example terraform.tfvars
@@ -47,6 +47,8 @@ Run every command in this guide from `infra/terraform`.
    terraform apply main.tfplan
    ```
 
+   HealthLake is the slow part: it took 15 minutes in one run and 48 in another. Don't interrupt Terraform, or you can be left with a data store that bills but isn't in the state.
+
 3. See the endpoints and IDs:
 
    ```bash
@@ -57,7 +59,7 @@ State is stored in a local file, `terraform.tfstate`. Only the person who applie
 
 ### Reach the database
 
-The database has no public access. `scripts/with_rds.sh` opens a temporary Session Manager tunnel through the bastion, runs one command, and closes the tunnel. It needs `psql` on your machine (on macOS, `brew install libpq` and add it to your `PATH`). From the repository root:
+The database has no public access. `scripts/with_rds.sh` opens a temporary Session Manager tunnel through the bastion, runs one command, and closes the tunnel. From the repository root:
 
 ```bash
 scripts/with_rds.sh psql                        # interactive session
@@ -79,6 +81,18 @@ aws secretsmanager get-secret-value --profile <profile> --region us-east-1 \
 ```
 
 The script reads the credentials from Secrets Manager. See [synthetic_data.md](synthetic_data.md) for what the load does.
+
+### Load HealthLake
+
+The initial load converts the synthetic data with the DTA profile and imports it. From the repository root:
+
+```bash
+scripts/load_healthlake.sh
+```
+
+It covers the four tables in the profile and uses its latest **published** version. The import takes a few minutes. Running it again replaces the same resources, but it doesn't remove resources that streaming added.
+
+Load HealthLake before you stream changes. A later load puts the original rows back over newer ones.
 
 ### Simulate DMS
 
@@ -241,4 +255,5 @@ If DMS was on: `dms-vpc-role` and `dms-cloudwatch-logs-role` are shared by all D
 | `Port 15432 is in use` | Close the other tunnel, or set `LOCAL_PORT` to another port |
 | `explicit deny in a service control policy` | An organization policy blocks the request, often because of a missing tag. Ask the policy's owner |
 | DMS reports that a role is missing or not configured during the first apply | New IAM roles take a moment to become usable. Plan and apply again |
+| `psql: command not found` | Install the PostgreSQL client and add it to your `PATH`. See the [requirements](../README.md#requirements) |
 | `Saved plan is stale` | Something changed since the plan was made. Plan again |

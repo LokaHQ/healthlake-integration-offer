@@ -6,6 +6,87 @@ Validates a streaming pipeline that replicates a relational healthcare database 
 
 **Data:** six prior authorization tables generated with Synthea. See [synthetic data](docs/synthetic_data.md) and [how the tables map to FHIR](docs/dta_profile.md).
 
+## Requirements
+
+**AWS**
+
+- An account where you can create the resources in [infra/terraform](infra/terraform), including IAM roles and KMS keys. Sign in with an AWS SSO profile.
+- Access to the HealthLake Data Transformation Agent (DTA) in `us-east-1`. It is in preview, so ask your AWS account team.
+- A budget of about $15 a day while the stack is running, even when idle.
+
+**On your machine**
+
+| Tool | Version | Used for |
+| --- | --- | --- |
+| [Terraform](https://developer.hashicorp.com/terraform/install) | 1.11 or later | Creating the AWS resources |
+| [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) | A recent v2 (tested with 2.39.1) | Signing in and running the scripts |
+| [Session Manager plugin](https://docs.aws.amazon.com/systems-manager/latest/userguide/session-manager-working-with-install-plugin.html) | Any recent | Reaching the private database |
+| `psql` (PostgreSQL client) | Tested with 17 | Loading and changing the source data |
+| [uv](https://docs.astral.sh/uv/) | Any recent | Running Python. It installs Python 3.13 and the packages in `pyproject.toml` |
+| Java | 17 or later | Generating the synthetic patients |
+
+The scripts also use `bash`, `curl`, `nc` and `python3`, which macOS and most Linux systems have. They were tested on macOS only.
+
+On macOS with [Homebrew](https://brew.sh):
+
+```bash
+brew install hashicorp/tap/terraform awscli uv libpq openjdk
+brew install --cask session-manager-plugin
+export PATH="$(brew --prefix libpq)/bin:$(brew --prefix openjdk)/bin:$PATH"
+```
+
+Add the last line to your shell profile to keep it. Homebrew doesn't put `psql` or `java` on your `PATH` by itself.
+
+## Run it yourself
+
+Run these from the repository root.
+
+1. **Generate the data:**
+
+   ```bash
+   uv sync
+   scripts/get_synthea.sh
+   scripts/run_synthea.sh
+   uv run src/build_mock.py
+   ```
+
+2. **Sign in and create the DTA profile.** Do this once per account:
+
+   ```bash
+   export AWS_PROFILE=<profile> AWS_REGION=us-east-1
+   aws sso login
+   scripts/create_dta_profile.sh
+   ```
+
+3. **Set your values.** Copy the example file, then fill in the account ID, the AWS profile and the DTA profile ID from step 2:
+
+   ```bash
+   cp infra/terraform/terraform.tfvars.example infra/terraform/terraform.tfvars
+   ```
+
+4. **Create the AWS resources.** Billing starts here. HealthLake took from 15 to 50 minutes in our runs, so let it finish:
+
+   ```bash
+   cd infra/terraform
+   terraform init
+   terraform plan -out=main.tfplan
+   terraform apply main.tfplan
+   cd ../..
+   ```
+
+5. **Load the database and HealthLake:**
+
+   ```bash
+   scripts/with_rds.sh scripts/load_postgres.sh
+   scripts/load_healthlake.sh
+   ```
+
+   The import should report 4,025 resources and no errors.
+
+6. **Stream some changes.** Start the [DMS simulator](docs/infrastructure.md#simulate-dms), then [run the test changes](docs/cdc_to_healthlake.md#test-it).
+
+7. **[Destroy the stack](docs/infrastructure.md#destroy)** when you finish, to stop paying for it. The DTA profile stays, so you can skip step 2 next time.
+
 ## Architecture
 
 ```mermaid

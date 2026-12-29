@@ -72,8 +72,10 @@ scripts/get_synthea.sh
 scripts/run_synthea.sh
 uv run src/build_mock.py
 scripts/with_rds.sh scripts/load_postgres.sh    # tunnel to RDS, then load
+scripts/load_healthlake.sh                      # initial load into HealthLake
 ```
 
+- Keep the requirements and steps in the README in step with the tools the scripts use.
 - Run Python with `uv run` and add dependencies with `uv add`.
 - Output must be identical on every run: ids come from `uid()`, random choices from `h()`. Never use `random`, `uuid4()` or the current time in the generator.
 - `sql/01_schema.sql` is the source of truth for columns. Every table needs `member_id`, the Kinesis partition key. Keep `cdc_tables` and `streaming_tables` in `infra/terraform/variables.tf` in step with the tables, and run `uv run src/build_stream_schemas.py` after changing columns.
