@@ -2,9 +2,9 @@
 
 How to deploy the pipeline's AWS resources with Terraform, add new ones, and remove them. The code is in [infra/terraform](../infra/terraform).
 
-**Active now:** the network, the PostgreSQL database, its secret, a bastion to reach it, the buckets, key and role for DTA, the HealthLake data store, the Kinesis stream with its S3 archive and dead-letter queue, the streaming tables with the Lambda that feeds them, and the [loader](cdc_to_healthlake.md) that writes changes to HealthLake. DMS is written but commented out until we need it.
+**Active now:** the network, the PostgreSQL database, its secret, a bastion to reach it, the buckets, key and role for DTA, the HealthLake data store, the Kinesis stream with its S3 archive and dead-letter queue, the streaming tables with the Lambda that feeds them, the [loader](cdc_to_healthlake.md) that writes changes to HealthLake, and the event bus and queues that [send new requests back to the database](healthlake_to_postgres.md). DMS is written but commented out until we need it.
 
-> **Cost:** the active resources cost roughly $0.62 an hour (about $15 a day), even when idle. The HealthLake data store is $0.27 of that, and the six streams for the streaming tables are $0.24. The loader adds almost nothing while idle. DMS adds about $0.06 an hour. [Destroy the stack](#destroy) when you don't need it.
+> **Cost:** the active resources cost roughly $0.62 an hour (about $15 a day), even when idle. The HealthLake data store is $0.27 of that, and the six streams for the streaming tables are $0.24. The loader and the write-back add almost nothing while idle. DMS adds about $0.06 an hour. [Destroy the stack](#destroy) when you don't need it.
 
 ## Set up
 
@@ -204,11 +204,12 @@ The DMS task covers the six tables in [synthetic_data.md](synthetic_data.md) and
    | `dms.tf` | DMS roles, instance, endpoints and task (commented out) |
    | `streaming.tf` | Kinesis stream and dead-letter queue |
    | `loader.tf` | Lambda that writes changes to HealthLake, and its positions table |
+   | `write_back.tf` | Event bus, queues and Lambda that write HealthLake Claims to the database (the function is off by default) |
    | `archive.tf` | Firehose and the bucket that keeps every change |
    | `streaming_tables.tf` | Table bucket, and the router, streams, schemas and channels that fill it |
    | `athena.tf` | Glue catalog and workgroup to query the streaming tables with Athena |
    | `schemas/` | Column definitions of the streaming tables, generated from `sql/01_schema.sql` |
-   | `dta.tf` | KMS key, buckets and role for DTA jobs |
+   | `dta.tf` | KMS key and its policy, buckets and role for DTA jobs |
    | `healthlake.tf` | FHIR data store |
    | `variables.tf`, `outputs.tf` | Inputs and outputs, in alphabetical order |
    | `locals.tf`, `providers.tf`, `terraform.tf` | Shared values, provider settings, versions |

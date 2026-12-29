@@ -18,4 +18,5 @@ for t in $TABLES; do
   printf '%-22s %s\n' "$t" "$(run -tAc "SELECT count(*) FROM prior_auth.$t")"
 done
 run -f "$ROOT/sql/02_cdc.sql"
+run -f "$ROOT/sql/05_write_back.sql"
 echo "Tables are ready for CDC"

@@ -150,3 +150,9 @@ variable "vpc_cidr" {
   type        = string
   default     = "10.20.0.0/16"
 }
+
+variable "write_back_function" {
+  description = "Deploy the Lambda function that writes HealthLake Claims back to the database. It needs a network interface in the VPC, which an organization policy can block. Run scripts/build_write_back.sh first."
+  type        = bool
+  default     = false
+}

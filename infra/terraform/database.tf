@@ -52,8 +52,12 @@ resource "aws_db_instance" "main" {
   db_subnet_group_name   = aws_db_subnet_group.main.name
   parameter_group_name   = aws_db_parameter_group.main.name
   vpc_security_group_ids = [aws_security_group.database.id]
-  availability_zone      = local.azs[0]
-  publicly_accessible    = false
+
+  # The write-back signs in with IAM tokens instead of a password. See write_back.tf.
+  iam_database_authentication_enabled = true
+
+  availability_zone   = local.azs[0]
+  publicly_accessible = false
 
   # Disposable synthetic data: no backups, and destroy leaves nothing behind.
   apply_immediately       = true

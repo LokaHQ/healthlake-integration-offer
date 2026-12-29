@@ -96,6 +96,7 @@ Each batch logs one line of counts, never row contents:
 | --- | --- |
 | `received` | Records in the batch |
 | `not_mapped` | Changes to tables that aren't loaded yet |
+| `written_back` | Requests that [came from HealthLake](healthlake_to_postgres.md), so they aren't sent back |
 | `nothing_to_do` | Deleted rows that own no resource |
 | `already_applied` | Changes skipped because a newer or equal one was written before |
 | `unchanged` | Resources that already had this content |

@@ -1,0 +1,96 @@
+{
+  "resourceType": "Claim",
+  "id": "c1a1a1a1-0001-4000-8000-000000000001",
+  "status": "active",
+  "type": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/claim-type",
+        "code": "professional"
+      }
+    ]
+  },
+  "use": "preauthorization",
+  "patient": {
+    "reference": "Patient/17446606-ad2e-05c3-73ad-67cfd9fee93d"
+  },
+  "created": "2026-12-29",
+  "insurer": {
+    "reference": "Organization/a735bf55-83e9-331a-899d-a82a60b9f60c"
+  },
+  "provider": {
+    "reference": "Practitioner/fc070ff6-dcf9-337c-8796-002269bfeabc",
+    "identifier": {
+      "system": "http://hl7.org/fhir/sid/us-npi",
+      "value": "9942573657"
+    },
+    "display": "Veronika Rogahn"
+  },
+  "priority": {
+    "coding": [
+      {
+        "system": "http://terminology.hl7.org/CodeSystem/processpriority",
+        "code": "normal"
+      }
+    ]
+  },
+  "diagnosis": [
+    {
+      "sequence": 1,
+      "diagnosisCodeableConcept": {
+        "coding": [
+          {
+            "system": "http://hl7.org/fhir/sid/icd-10-cm",
+            "code": "M54.50"
+          }
+        ]
+      }
+    }
+  ],
+  "insurance": [
+    {
+      "sequence": 1,
+      "focal": true,
+      "coverage": {
+        "reference": "Coverage/dfbccad9-a4f3-5251-925e-953561f094b9"
+      }
+    }
+  ],
+  "item": [
+    {
+      "sequence": 1,
+      "diagnosisSequence": [
+        1
+      ],
+      "category": {
+        "coding": [
+          {
+            "system": "https://x12.org/codes/service-type-codes",
+            "code": "PT"
+          }
+        ]
+      },
+      "productOrService": {
+        "coding": [
+          {
+            "system": "http://www.ama-assn.org/go/cpt",
+            "code": "97110",
+            "display": "Therapeutic exercise"
+          }
+        ]
+      },
+      "servicedPeriod": {
+        "start": "2027-01-11",
+        "end": "2027-02-26"
+      },
+      "quantity": {
+        "value": 12,
+        "unit": "VISITS"
+      },
+      "net": {
+        "value": 1440.0,
+        "currency": "USD"
+      }
+    }
+  ]
+}

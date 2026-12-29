@@ -2,7 +2,7 @@
 
 Validates a streaming pipeline that replicates a relational healthcare database into an AWS HealthLake FHIR R4 data store, using synthetic data.
 
-**Status:** the source database, its synthetic data, a DTA profile for four of the six tables and a HealthLake data store with the initial load are in place, with a Kinesis stream and its S3 archive. Simulated database changes reach [HealthLake](docs/cdc_to_healthlake.md), the S3 archive and the streaming tables, which can be [queried with Athena](docs/infrastructure.md#query-them-with-athena). DMS is written in Terraform but commented out; until it can be deployed, [a script stands in for it](docs/infrastructure.md#simulate-dms). Region: `us-east-1`. See [how to deploy and extend it](docs/infrastructure.md).
+**Status:** the source database, its synthetic data, a DTA profile for four of the six tables and a HealthLake data store with the initial load are in place, with a Kinesis stream and its S3 archive. Simulated database changes reach [HealthLake](docs/cdc_to_healthlake.md), the S3 archive and the streaming tables, which can be [queried with Athena](docs/infrastructure.md#query-them-with-athena). DMS is written in Terraform but commented out; until it can be deployed, [a script stands in for it](docs/infrastructure.md#simulate-dms). The way back, from HealthLake to the database, [is built](docs/healthlake_to_postgres.md) but not yet tested end to end. Region: `us-east-1`. See [how to deploy and extend it](docs/infrastructure.md).
 
 **Data:** six prior authorization tables generated with Synthea. See [synthetic data](docs/synthetic_data.md) and [how the tables map to FHIR](docs/dta_profile.md).
 
@@ -85,7 +85,9 @@ Run these from the repository root.
 
 6. **Stream some changes.** Start the [DMS simulator](docs/infrastructure.md#simulate-dms), then [run the test changes](docs/cdc_to_healthlake.md#test-it).
 
-7. **[Destroy the stack](docs/infrastructure.md#destroy)** when you finish, to stop paying for it. The DTA profile stays, so you can skip step 2 next time.
+7. **Send a request back.** [Turn on the write-back](docs/healthlake_to_postgres.md#turn-it-on), then write a test Claim to HealthLake.
+
+8. **[Destroy the stack](docs/infrastructure.md#destroy)** when you finish, to stop paying for it. The DTA profile stays, so you can skip step 2 next time.
 
 ## Architecture
 
@@ -104,6 +106,9 @@ flowchart LR
     RT --> TS[Kinesis<br/>one stream per table]
     TS --> ST[(Streaming tables<br/>Iceberg on S3 Tables)]
     ST --> AT[Athena<br/>SQL queries]
+    HL -.->|new requests| EB[EventBridge<br/>and SQS]
+    EB -.-> WB[Write-back]
+    WB -.-> RDS
 ```
 
 1. **Capture:** DMS reads row changes from the database and puts them on Kinesis.
@@ -111,6 +116,7 @@ flowchart LR
 3. **Load:** Lambda checks that every row was converted, then writes to HealthLake. Source deletes become FHIR `DELETE` calls. See [how the loader works](docs/cdc_to_healthlake.md).
 4. **Archive:** Firehose copies the raw stream to S3 as a history of every change.
 5. **Query:** a router Lambda copies each change to a stream for its table, and Kinesis delivers each stream to its own [streaming table](https://aws.amazon.com/about-aws/whats-new/2026/08/kinesis/data-delivery-s3-tables/), an Apache Iceberg table that can be queried with SQL in Athena.
+6. **Write back:** when a prior authorization request (a FHIR `Claim`) is written to HealthLake, a FHIR Subscription sends its id through EventBridge and SQS, and the write-back adds it to the source database. Nothing else flows this way. See [how the write-back works](docs/healthlake_to_postgres.md).
 
 A DTA bulk job over CSV files in S3 does the initial load.
 
@@ -133,6 +139,8 @@ Checked items were tested in AWS with simulated DMS records.
 - [x] Streamed updates replace resources from the initial load, without duplicates
 - [ ] Lag from database commit to HealthLake is measured
 - [x] Every change reaches its streaming table, including deletes
+- [ ] A Claim written to HealthLake reaches the source database once, and doesn't come back
+- [ ] The write-back runs as a Lambda function in the VPC
 
 ## Open decisions
 
